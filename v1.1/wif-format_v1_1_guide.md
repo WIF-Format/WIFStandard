@@ -399,13 +399,12 @@ An end or pick with no keyline uses the `[WARP]` / `[WEFT]` default.
 
 ## Private sections
 
-Room for a program to store data that WIF does not model, without breaking other programs.
+Room for a program to store its own data in a WIF file, so that it can save everything it needs in
+the file people share.
 
 **In the file** — the section name is `[PRIVATE <SourceID> <SectionName>]`, where
-`<SourceID>` is a short tag unique to the program that wrote it. A program that does not
-recognize a private section skips it, so the section is lost if that program saves the file
-again. **No line inside a private section may begin with `[`** — that is how a reader finds
-where the next real section starts.
+`<SourceID>` is a short tag unique to the program that wrote it. **No line inside a private
+section may begin with `[`** — that is how a reader finds where the next real section starts.
 
 ```
 [PRIVATE WEAVEIT AWESOME]
@@ -414,6 +413,12 @@ Sparkles=1
 
 A reader that does not know `WEAVEIT` skips straight from the `[PRIVATE WEAVEIT AWESOME]`
 header to the next `[` at the start of a line.
+
+**A program does not have to keep another program's private sections.** It may leave them out when
+it saves the file. If the draft was changed, they might not match it any more.
+
+**Anything other programs could use belongs in the format, not in a private section.** If WIF has no
+place for it, [suggest an addition](https://developer.wif-format.org/proposals.html).
 
 ---
 
@@ -628,7 +633,8 @@ WeaveIt included, skip them, and a program that skips a section also drops it wh
 the file again. Write them if your program uses them, but don't put anything there that the
 draft can't do without.
 
-- **[Private sections](#private-sections)**, which hold one program's own data.
+- **[Private sections](#private-sections)**, which hold one program's own data. No program has to
+  keep another's.
 - **Symbols**, below.
 
 #### Symbols
