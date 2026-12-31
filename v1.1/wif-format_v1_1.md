@@ -216,7 +216,8 @@ and `[TREADLING]`.
 | *keylines* | — | Any content. No line may begin with `[`. |
 
 A reader skips any private section it does not recognize, resuming at the next line that
-begins with `[`. Other programs therefore do not keep it when they save the file.
+begins with `[`. A program does not have to keep another program's private sections when it saves
+the file. Data that other programs could use belongs in the format, not in a private section.
 
 ```ini
 [PRIVATE WEAVEIT AWESOME]
