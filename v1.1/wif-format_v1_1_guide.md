@@ -407,11 +407,11 @@ the file people share.
 section may begin with `[`** — that is how a reader finds where the next real section starts.
 
 ```
-[PRIVATE WEAVEIT AWESOME]
+[PRIVATE MYAPP AWESOME]
 Sparkles=1
 ```
 
-A reader that does not know `WEAVEIT` skips straight from the `[PRIVATE WEAVEIT AWESOME]`
+A reader that does not know `MYAPP` skips straight from the `[PRIVATE MYAPP AWESOME]`
 header to the next `[` at the start of a line.
 
 **A program does not have to keep another program's private sections.** It may leave them out when

@@ -7,7 +7,7 @@ name: Publish site
 
 on:
   push:
-    branches: [main, wif1.2-proposal, wif2-proposal]
+    branches: [main, wif2-proposal]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Add proposal folders from their branches
         run: |
           # branch:folder. A folder already on main (a merged proposal) wins.
-          for entry in wif1.2-proposal:v1.2 wif2-proposal:v2; do
+          for entry in wif2-proposal:v2; do
             branch="${entry%%:*}"; folder="${entry##*:}"
             if [ -d "$folder" ]; then
               echo "$folder is already on main; skipping $branch"
