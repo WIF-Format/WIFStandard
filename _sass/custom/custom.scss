@@ -77,3 +77,10 @@ input:focus-visible {
     border-radius: 4px;
   }
 }
+
+// The guides show parts of files, which the code coloring takes for mistakes
+// and marks in red. Show those characters like the rest of the code.
+.highlight .err {
+  color: inherit;
+  background-color: transparent;
+}
