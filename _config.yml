@@ -48,8 +48,8 @@ exclude:
 # front matter at the top of each Markdown file. This keeps every page clean
 # when it is read directly on GitHub.
 #
-# The v2/ folder lives on its proposal branch; the Pages workflow
-# (.github/workflows/pages.yml) copies it in at build time.
+# The v2/ and yarns/ folders live on their proposal branches; the Pages
+# workflow (.github/workflows/pages.yml) copies them in at build time.
 # ---------------------------------------------------------------------------
 defaults:
   - scope: { path: "" }
@@ -95,3 +95,17 @@ defaults:
     values: { parent: "WIF 2 (draft)", grand_parent: Proposals under discussion, title: Guide, nav_order: 1 }
   - scope: { path: "v2/proposal.md" }
     values: { parent: "WIF 2 (draft)", grand_parent: Proposals under discussion, title: Proposal and rationale, nav_order: 2 }
+
+  # Yarn collections — draft proposal
+  - scope: { path: "yarns/v1" }
+    values:
+      layout: proposal
+      proposal_name: The yarn collection format
+      proposal_pr: https://github.com/WIF-Format/WIFStandard/pull/14
+      proposal_branch: yarns-proposal
+  - scope: { path: "yarns/v1/README.md" }
+    values: { title: "Yarn collections (draft)", parent: Proposals under discussion, nav_order: 2, has_children: true }
+  - scope: { path: "yarns/v1/wifyarn_v1_guide.md" }
+    values: { parent: "Yarn collections (draft)", grand_parent: Proposals under discussion, title: Guide, nav_order: 1 }
+  - scope: { path: "yarns/v1/proposal.md" }
+    values: { parent: "Yarn collections (draft)", grand_parent: Proposals under discussion, title: Proposal and rationale, nav_order: 2 }

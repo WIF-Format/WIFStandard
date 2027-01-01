@@ -47,8 +47,8 @@ a menu and search.
 
 **Which version should I use?** Read and write **WIF 1.1**. It is the only version weaving
 programs support today, and it is not changing. A new format, WIF 2, is open for discussion on the
-[Proposals under discussion](proposals.md) page. Nothing in it is decided, so no program should use
-it yet.
+[Proposals under discussion](proposals.md) page, along with a separate format for sharing yarns. Nothing
+in them is decided, so no program should use them yet.
 
 Each version folder holds the same kinds of file:
 
@@ -75,6 +75,7 @@ the [Weaving terms](glossary.md) page.
 | --- | --- | --- |
 | `.wif` | 1.1 | `org.wif-format.wif` |
 | `.wif2` | 2 (proposed) | — |
+| `.wifyarn` | Yarn collections 1 (proposed) | — |
 
 On Windows a file extension is enough. Apple platforms identify file types by Uniform Type
 Identifier, so every app that reads or writes WIF should declare the same shared one — see
