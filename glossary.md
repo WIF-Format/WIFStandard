@@ -21,7 +21,9 @@ WIF.
 | **rising / sinking shed** | Whether the loom raises the selected shafts (a jack loom, rising shed) or lowers them (countermarch or counterbalance, sinking shed). |
 | **sett** | How closely the ends are spaced, usually in ends per inch (EPI). Picks per inch (PPI) is the same measure for the weft. |
 | **yarn** | A physical thread: a color, a fiber, and a size such as `10/2`. |
-| **repeat** | A block of threading or treadling that is woven several times in a row. |
+| **repeat** | A part of the threading or treadling that is used several times in a row. |
+| <a id="block"></a>**block** | A small group of ends or picks that is used as one unit of a design, and named with a letter. In one weave, block A might be four ends on shafts 1, 3, 2, 3, and block B four ends on shafts 1, 4, 2, 4. |
+| <a id="profile-draft"></a>**profile draft** | A shorthand for a large design. It shows where each [block](#block) goes, and not every thread. With the blocks above, the profile A, A, B stands for 12 ends: 1, 3, 2, 3, then 1, 3, 2, 3, then 1, 4, 2, 4. The same profile can be woven in another weave by changing what A and B stand for. |
 | **drawdown** | The picture of the finished cloth produced by combining threading, tie-up or lift plan, and treadling. |
 
 <div class="github-only" markdown="1">
