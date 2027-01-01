@@ -623,7 +623,7 @@ writer should never write them, for the reason given:
 | `[TRANSLATIONS]` | **Never implemented.** Meant for translating key names; suspended at version 1.1. |
 | `[DESIGN]` | **Removed** at version 1.1. |
 | `[WARP]` / `[WEFT]`: `Colors=`, `Palette=`, `ColorMix=` | **Replaced** by `[COLOR PALETTE]` and `[COLOR TABLE]`. Writing both risks two different colors for the same thread. |
-| `[WEAVING]`: `Profile=` | **Obsolete.** No current program uses it. |
+| `[WEAVING]`: `Profile=` | **Obsolete** since version 1.1, which does not say what it means. It was probably for marking a [profile draft](../glossary.md#profile-draft). No current program uses it. |
 | `[WARP]` / `[WEFT]`: `Units=Decipoints` | **Programs disagree on what it means.** Some read it as inches; others convert it at 720 decipoints to the inch. Write `Inches` or `Centimeters`. When reading, treat it as `Inches`. |
 
 ### Do not depend on other programs keeping it
