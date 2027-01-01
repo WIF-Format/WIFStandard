@@ -51,6 +51,13 @@ jobs:
           source: ./
           destination: ./_site
 
+      - name: Give the stylesheets a new address each time
+        run: |
+          # Browsers keep a stylesheet for hours, so a visitor could see new pages with old styles.
+          # With a new address, such as style.css?v=123, the browser fetches the new one.
+          find _site -name '*.html' -print0 | sudo xargs -0 \
+            sed -i -E 's#(href="/assets/css/[^"?]+\.css)"#\1?v=${{ github.run_id }}"#g'
+
       - uses: actions/upload-pages-artifact@v3
 
   deploy:

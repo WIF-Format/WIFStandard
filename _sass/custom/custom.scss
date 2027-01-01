@@ -111,3 +111,12 @@ input:focus-visible {
     }
   }
 }
+
+// The theme shows level 4 headings in small, light capitals, which are hard to
+// read. Make them look like the other headings: bold, and the size of the text.
+.main-content h4 {
+  font-size: 1rem !important;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
