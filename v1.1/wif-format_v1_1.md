@@ -157,7 +157,8 @@ A file may carry all four.
 Key is the end; value is an array of shafts. More than one shaft per end is legal but rare: it
 needs long-eyed heddles, and on a rising-shed loom the end is up if any of its shafts is
 raised. A reader that allows one shaft per end keeps the first and tells the user.
-Absent end → shaft `0`, unthreaded.
+Absent end → shaft `0`: a blank left as a marker, which is not a thread; or, at the first or last
+place, probably a floating selvedge, which is. Keep both.
 
 **`[TIEUP]`** (with `[TREADLING]`) — Shafts tied to each treadle.
 
@@ -183,7 +184,7 @@ Key is the treadle; value is an array of shafts, each ≤ `[WEAVING].Shafts`. Va
 ```
 
 Key is the pick; value is an array of treadles. More than one treadle is multi-treadling; store
-it as an array. Value `0` → no treadle pressed.
+it as an array. Value `0` or absent → a blank, not a pick.
 
 **`[LIFTPLAN]`** — Shafts raised for each pick, without treadles.
 
@@ -217,7 +218,8 @@ and `[TREADLING]`.
 
 A reader skips any private section it does not recognize, resuming at the next line that
 begins with `[`. A program does not have to keep another program's private sections when it saves
-the file. Data that other programs could use belongs in the format, not in a private section.
+the file. If WIF 1.1 has a place for something, write it there, and not only in a
+private section. WIF 1.1 is finished: nothing will be added to it.
 
 ```ini
 [PRIVATE MYAPP AWESOME]
