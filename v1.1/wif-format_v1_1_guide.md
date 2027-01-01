@@ -30,10 +30,36 @@ For weaving words such as *warp*, *end*, *shaft* and *tie-up*, see
 
 | Term | Meaning |
 | --- | --- |
-| **section** | A named block, written `[SECTION NAME]`, containing keylines. |
+| **section** | A named part of the file. It starts with its name in brackets, `[SECTION NAME]`, and the keylines below it belong to it, up to the next section. |
 | **keyline** | One `Key=Value` line inside a section. |
-| **map** | A section whose keys are either integers (`1`, `2`, `3`, …) or names. WIF sections are all maps. |
+| **map** | A set of values that are each looked up by a key. The key is a name or a number. Every WIF section is a map. |
 | **array** | A comma-separated list of values in a single keyline, for example `1,3,5`. |
+
+### Every section is a map, not an array
+
+This is true even of a section that looks like a list, such as `[THREADING]`. In `4=6`, the `4` is the key. It
+says which place in the warp this is, counting from the edge. The `6` is the value: the shaft.
+
+```ini
+[THREADING]
+1=4     ;place 1 is on shaft 4. This is end 1.
+2=5     ;place 2 is on shaft 5. This is end 2.
+4=6     ;place 4 is on shaft 6. This is end 3 because place 3 is a marker.
+```
+
+A program that reads this as an array would take the three values, 4, 5, 6, and put the last one in place 3.
+That is wrong: it belongs in place 4. So when reading any section:
+
+- **Use the key to find the place.** Do not count the lines.
+- **Expect the lines in any order.** `4=6` means the same thing wherever it is in the section.
+- **Expect gaps, and keep them.** A section can be *sparse*, which means that some keylines are left out. Do
+  not close a gap by moving the later keylines up.
+- **Know what a gap means in that section.** In `[THREADING]`, a gap is usually a marker that the
+  weaver left, called a [blank](#blanks-and-floating-selvedges). There is no thread there. In `[WARP COLORS]`, a gap
+  means that the thread has the default color.
+
+An array is only ever the value of one keyline, such as `2=1,3`. See
+[Default values and sparse data](#default-values-and-sparse-data) for how to fill in the gaps.
 
 ---
 
@@ -64,8 +90,8 @@ Key=Value
 - **Comments.** A line whose first non-blank character is `;` is a comment. A `;` may also
   follow a number or boolean value to comment it. A `;` is **not** a comment after a string
   value — there it is literal text.
-- **Case.** Section and key names are case-insensitive. `[WEAVING]`, `[Weaving]`, and
-  `Units=Inches` vs `Units=inches` are all equivalent.
+- **Case.** Section names, key names, and set values such as `Inches` or `true` are case-insensitive. `[WEAVING]` vs `[Weaving]` and
+  `Units=Inches` vs `Units=inches` are equivalent.
 - **Order.** Sections may appear in any order, and keylines within a section may appear in
   any order. Do not assume `[THREADING]` is written `1=`, `2=`, `3=` … in sequence.
 - **Duplicate keys.** Writing the same key twice in one section is an error. A reader may
@@ -84,6 +110,9 @@ on — do **not** have to list every end or pick. A reader is expected to:
 2. Give each one the default from `[WARP]` / `[WEFT]` — the default `Color`, `Spacing`,
    and `Thickness` — and set every shaft and treadle to `0`, meaning *unused*.
 3. Then apply whatever keylines the file does contain, overriding those defaults.
+
+An end that is still on shaft `0` after step 3 is usually a [blank](#blanks-and-floating-selvedges), not a
+thread. So is a pick that still has no treadle or shaft.
 
 So a `[WARP COLORS]` section that contains only `3=2` means *every end is the default warp
 color except end 3, which is color 2*. A writer is allowed to omit any keyline whose value
@@ -163,7 +192,7 @@ The title and author of the draft.
 ```
 [TEXT]
 Title=Point twill, color & weave  ;optional
-Author=Sally Breckenridge          ;optional
+Author=Jane Doe                   ;optional
 ```
 
 _The 1997 text also defines `Address`, `EMail`, `Telephone`, and `FAX` keylines. **Never
@@ -248,7 +277,8 @@ threading plus **either** a tie-up and treadling **or** a lift plan.
 
 Which shaft each warp end passes through, read across the warp from one edge.
 
-**In the file** — a map from end number to shaft number(s).
+**In the file** — a map from place in the warp to shaft number(s). If the threading has no blanks, the place
+is also the number of the end. The warp color, spacing and thickness sections use the same places.
 
 ```
 [THREADING]
@@ -262,8 +292,47 @@ Which shaft each warp end passes through, read across the warp from one edge.
 - `1=1,5` means end 1 is threaded through heddles on **both** shaft 1 and shaft 5. This is
   rare; see [Ends on more than one shaft](#ends-on-more-than-one-shaft) for what it means at
   the loom and in a drawdown.
-- An end with no keyline is on shaft `0` — not threaded (see
-  [Default values and sparse data](#default-values-and-sparse-data)).
+- A number with no keyline, or with the value `0`, is on no shaft. It is either a blank or a floating
+  selvedge, as described next.
+
+#### Blanks and floating selvedges
+
+Shaft `0` has two meanings, and the file does not say which one is meant.
+
+**A blank is not a thread.** Weavers leave blanks in the threading on purpose, as markers. A weaver measures
+the warp on a warping board and divides it into small groups of threads, called
+[bouts](../glossary.md#bout). A slip knot keeps each bout together while it is being threaded. A blank in the
+threading shows where one bout stops and the next begins. Blanks are also used to mark repeats and blocks in programs that have no other way to show them.
+
+```ini
+[THREADING]
+1=1
+2=2
+3=3
+4=4
+6=1
+7=2
+8=3
+9=4
+```
+
+This is two bouts of four ends, with a blank between them at 5. (Real bouts are usually larger.) The warp has
+8 threads, not 9.
+
+- **Keep the blanks** when showing the threading and when saving the file. They are part of the weaver's
+  notes.
+- **Do not count a blank as a thread,** such as when working out how much yarn to buy or how wide the warp is.
+- **`Threads` in `[WARP]` does count the blanks.** It is the number of places, so it is `9` here.
+
+Blanks in `[TREADLING]` and `[LIFTPLAN]` work the same way: there is no pick there.
+
+**A [floating selvedge](../glossary.md#floating-selvedge) is a thread.** It is the outermost thread at each
+side of the warp, and it goes through the [reed](../glossary.md#reed) but not through a heddle, so it has no shaft. Count it when
+working out how much yarn to buy, but not when counting heddles. Many files leave the floating selvedges out.
+
+To tell them apart, look at where the `0` is. At the very first or last place, it is probably a floating
+selvedge, because there is nothing there for a blank to separate. Anywhere else, it is a blank. If it
+matters, ask the weaver.
 
 ### TIEUP
 
@@ -300,7 +369,8 @@ The order the treadles are pressed, one entry per pick.
 
 - More than one treadle in a keyline (`5=1,3`) is *multi-treadling* — the shafts from all
   listed treadles move together.
-- A value of `0` is a pick with no treadle pressed.
+- A number with no keyline, or with the value `0`, is a [blank](#blanks-and-floating-selvedges): there is no pick
+  there.
 
 ### LIFTPLAN
 
@@ -417,8 +487,12 @@ header to the next `[` at the start of a line.
 **A program does not have to keep another program's private sections.** It may leave them out when
 it saves the file. If the draft was changed, they might not match it any more.
 
-**Anything other programs could use belongs in the format, not in a private section.** If WIF has no
-place for it, [suggest an addition](https://developer.wif-format.org/proposals.html).
+**If WIF 1.1 has a place for something, put it there, and not only in a private section.** Other programs will
+not look in a private section, so the draft must be complete without it.
+
+**WIF 1.1 is finished, and nothing will be added to it.** A private section is the only place for data that
+it does not cover. Ideas for new parts of the format belong in
+[WIF 2](../proposals.md), which is still being discussed.
 
 ---
 
@@ -578,15 +652,15 @@ as damask, which has one set of shafts for the pattern and another for the groun
 
 - **In the drawdown,** on a rising-shed loom, the end is up on a pick if **any** of its
   shafts is raised.
-- **Store threading as an array**, as you would treadling.
+- **Store the shafts of each end as an array**, as you would the treadles of each pick.
 - **If your program allows only one shaft per end,** keep the first shaft, and tell the
   user that the drawdown may differ from the original. Never treat such an end as
   unthreaded.
 
 ### Multi-treadling
 
-A `[TREADLING]` keyline may name more than one treadle. Store treadling as an array, not a
-single number, even if your loom model only supports one treadle per pick.
+A `[TREADLING]` keyline may name more than one treadle. Store the treadles of each pick as an array,
+not a single number, even if your loom model only supports one treadle per pick.
 
 ### Why a file fails to open elsewhere
 
