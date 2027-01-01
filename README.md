@@ -46,9 +46,9 @@ a menu and search.
 | **[1.1](v1.1/)** | Current standard (1997) | Plain text, `.wif` | [Guide](v1.1/wif-format_v1_1_guide.md) | [Specification](v1.1/wif-format_v1_1.md) | [`.wif`](v1.1/twill-color-and-weave.wif) |
 
 **Which version should I use?** Read and write **WIF 1.1**. It is the only version weaving
-programs support today. Two ideas for a future version, WIF 1.2 and WIF 2, are open for
-discussion on the [Proposals under discussion](proposals.md) page. Nothing in them is decided,
-so no program should use them yet.
+programs support today, and it is not changing. A new format, WIF 2, is open for discussion on the
+[Proposals under discussion](proposals.md) page. Nothing in it is decided, so no program should use
+it yet.
 
 Each version folder holds the same kinds of file:
 
@@ -73,7 +73,7 @@ the [Weaving terms](glossary.md) page.
 
 | Extension | Versions | Platform type identifier |
 | --- | --- | --- |
-| `.wif` | 1.1, 1.2 | `org.wif-format.wif` |
+| `.wif` | 1.1 | `org.wif-format.wif` |
 | `.wif2` | 2 (proposed) | — |
 
 On Windows a file extension is enough. Apple platforms identify file types by Uniform Type

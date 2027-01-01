@@ -220,7 +220,7 @@ begins with `[`. A program does not have to keep another program's private secti
 the file. Data that other programs could use belongs in the format, not in a private section.
 
 ```ini
-[PRIVATE WEAVEIT AWESOME]
+[PRIVATE MYAPP AWESOME]
 Sparkles=1
 ```
 

@@ -48,8 +48,8 @@ exclude:
 # front matter at the top of each Markdown file. This keeps every page clean
 # when it is read directly on GitHub.
 #
-# The v1.2/ and v2/ folders live on their proposal branches; the Pages
-# workflow (.github/workflows/pages.yml) copies them in at build time.
+# The v2/ folder lives on its proposal branch; the Pages workflow
+# (.github/workflows/pages.yml) copies it in at build time.
 # ---------------------------------------------------------------------------
 defaults:
   - scope: { path: "" }
@@ -78,21 +78,9 @@ defaults:
   - scope: { path: "v1.1/wif-format_v1_1.md" }
     values: { title: Specification, parent: "WIF 1.1 (current standard)", nav_order: 2 }
 
-  # WIF 1.2 — draft proposal
-  - scope: { path: "v1.2" }
-    values:
-      layout: proposal
-      proposal_name: WIF 1.2
-      proposal_pr: https://github.com/WIF-Format/WIFStandard/pull/2
-      proposal_branch: wif1.2-proposal
+  # WIF 1.2 — withdrawn. One short page, so that old links to it still work.
   - scope: { path: "v1.2/README.md" }
-    values: { title: "WIF 1.2 (draft)", parent: Proposals under discussion, nav_order: 1, has_children: true }
-  - scope: { path: "v1.2/wif-format_v1_2_guide.md" }
-    values: { parent: "WIF 1.2 (draft)", grand_parent: Proposals under discussion, title: Guide, nav_order: 1 }
-  - scope: { path: "v1.2/wif-format_v1_2.md" }
-    values: { parent: "WIF 1.2 (draft)", grand_parent: Proposals under discussion, title: Specification, nav_order: 2 }
-  - scope: { path: "v1.2/proposal.md" }
-    values: { parent: "WIF 1.2 (draft)", grand_parent: Proposals under discussion, title: Proposal and rationale, nav_order: 3 }
+    values: { title: "WIF 1.2 (withdrawn)", nav_exclude: true }
 
   # WIF 2 — draft proposal
   - scope: { path: "v2" }
@@ -102,7 +90,7 @@ defaults:
       proposal_pr: https://github.com/WIF-Format/WIFStandard/pull/1
       proposal_branch: wif2-proposal
   - scope: { path: "v2/README.md" }
-    values: { title: "WIF 2 (draft)", parent: Proposals under discussion, nav_order: 2, has_children: true }
+    values: { title: "WIF 2 (draft)", parent: Proposals under discussion, nav_order: 1, has_children: true }
   - scope: { path: "v2/wif-format_v2_guide.md" }
     values: { parent: "WIF 2 (draft)", grand_parent: Proposals under discussion, title: Guide, nav_order: 1 }
   - scope: { path: "v2/proposal.md" }
