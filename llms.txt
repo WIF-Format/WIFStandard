@@ -9,7 +9,7 @@ Each version has a plain-language guide, a reference specification (a JSON Schem
 - [Overview](https://raw.githubusercontent.com/WIF-Format/WIFStandard/main/README.md): what WIF is, the versions and their status, weaving terms, file types, history, license
 - [Developer Guide: Sharing the .wif Format on macOS and iOS](https://raw.githubusercontent.com/WIF-Format/WIFStandard/main/ios-macos-uti/README.md): required reading for any macOS or iOS app that opens or saves .wif files: declare the shared UTI `org.wif-format.wif` exactly as shown, so your app does not stop other weaving apps from opening .wif files; concepts, iOS and macOS Info.plist code, how to check the result, common mistakes
 - [Weaving terms](https://raw.githubusercontent.com/WIF-Format/WIFStandard/main/glossary.md): warp, weft, end, pick, shaft, tie-up, lift plan and the other weaving words used on every page
-- [Proposals under discussion](https://raw.githubusercontent.com/WIF-Format/WIFStandard/main/proposals.md): the WIF 2 draft, its status, and where to comment
+- [Proposals under discussion](https://raw.githubusercontent.com/WIF-Format/WIFStandard/main/proposals.md): the WIF 2 and yarn collection drafts, their status, and where to comment
 
 ## WIF 1.1 (current standard)
 
@@ -25,6 +25,13 @@ Each version has a plain-language guide, a reference specification (a JSON Schem
 - [point-twill.wif2](https://raw.githubusercontent.com/WIF-Format/WIFStandard/wif2-proposal/v2/point-twill.wif2): complete example, 4-shaft floor loom
 - [lift-plan.wif2](https://raw.githubusercontent.com/WIF-Format/WIFStandard/wif2-proposal/v2/lift-plan.wif2): complete example, 8-shaft dobby
 - [rigid-heddle-plaid.wif2](https://raw.githubusercontent.com/WIF-Format/WIFStandard/wif2-proposal/v2/rigid-heddle-plaid.wif2): complete example, rigid heddle
+
+## Yarn collections (draft proposal)
+
+- [Yarn collection guide](https://raw.githubusercontent.com/WIF-Format/WIFStandard/yarns-proposal/yarns/v1/wifyarn_v1_guide.md): plain-language description of `.wifyarn`, a JSON file for the yarns a mill or shop sells; separate from the draft formats
+- [Yarn collection schema](https://raw.githubusercontent.com/WIF-Format/WIFStandard/yarns-proposal/yarns/v1/wifyarn.schema.json): JSON Schema (Draft 2020-12); this is the specification
+- [Yarn collection proposal](https://raw.githubusercontent.com/WIF-Format/WIFStandard/yarns-proposal/yarns/v1/proposal.md): rationale and open questions
+- [example-mill.wifyarn](https://raw.githubusercontent.com/WIF-Format/WIFStandard/yarns-proposal/yarns/v1/example-mill.wifyarn): complete example, a made-up mill
 
 ## Optional
 
