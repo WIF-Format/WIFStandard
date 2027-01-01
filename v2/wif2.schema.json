@@ -1,0 +1,1308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developer.wif-format.org/v2/wif2.schema.json",
+  "title": "WIF 2 weaving draft",
+  "description": "DRAFT proposal for a JSON successor to the 1997 Weaving Information File format. A WIF 2 file is one JSON object, in strict JSON, with the extension .wif2. It follows the way weaving magazines lay out a project. Unknown properties are allowed; a reader ignores the ones it does not know.",
+  "type": "object",
+  "required": [
+    "wif",
+    "loom",
+    "yarns",
+    "warp",
+    "weft"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "The address of this schema. Every program should write it, but a file is valid without it."
+    },
+    "wif": {
+      "type": "string",
+      "pattern": "^2\\.[0-9]+$",
+      "description": "The version of the format, such as 2.0. The number after the dot goes up when something is added that older programs can safely ignore."
+    },
+    "title": {
+      "type": "string",
+      "description": "The name of the project."
+    },
+    "author": {
+      "type": "string",
+      "description": "The designer's name. Never contact details."
+    },
+    "created": {
+      "type": "string",
+      "format": "date",
+      "description": "The date the draft was made, as YYYY-MM-DD."
+    },
+    "source": {
+      "type": "object",
+      "description": "The program that wrote the file.",
+      "properties": {
+        "program": {
+          "type": "string",
+          "description": "Its name."
+        },
+        "version": {
+          "type": "string",
+          "description": "Its version."
+        }
+      }
+    },
+    "importedFrom": {
+      "type": "string",
+      "description": "Set when the file was converted from an older format, such as \"wif/1.1\"."
+    },
+    "rights": {
+      "type": "string",
+      "description": "Who holds the copyright and what others may do with the draft."
+    },
+    "basedOn": {
+      "type": "string",
+      "description": "The draft or book this one was adapted from."
+    },
+    "structure": {
+      "type": "string",
+      "description": "The weave structure, such as \"Twill\"."
+    },
+    "weaveType": {
+      "enum": [
+        "balanced",
+        "warp-faced",
+        "weft-faced",
+        "double-weave",
+        "double-width"
+      ],
+      "default": "balanced",
+      "description": "How the cloth looks: which threads show when a program draws it. It does not change how the draft is woven. Use `double-width` for double weave that opens out to twice the width of the loom, such as a blanket."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notes from the designer."
+    },
+    "units": {
+      "enum": [
+        "inch",
+        "cm"
+      ],
+      "default": "inch",
+      "description": "The unit for every length and sett in the file."
+    },
+    "loom": {
+      "type": "object",
+      "description": "The loom the draft needs. `type` says which kind it is. A program must not skip a kind it does not know, because the cloth would come out wrong.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "shaft",
+            "rigid-heddle"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "shaft"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/shaftLoom"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "rigid-heddle"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/rigidHeddleLoom"
+          }
+        }
+      ]
+    },
+    "yarns": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/yarn"
+      },
+      "description": "The yarns, each under a short readable id, such as \"royal\". The id is only a name inside this file. Yarns that differ in any way, such as two sizes in the same color, need different ids, such as \"royal-8/2\" and \"royal-16/2\"."
+    },
+    "colorways": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "description": "The same draft in other colors.",
+        "required": [
+          "name",
+          "yarns"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Such as \"Green\"."
+          },
+          "yarns": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/yarn"
+            },
+            "description": "The yarns that change, under the ids they replace."
+          }
+        }
+      },
+      "description": "Other color choices for the same draft."
+    },
+    "warp": {
+      "type": "object",
+      "description": "The warp.",
+      "required": [
+        "threading",
+        "colorOrder"
+      ],
+      "properties": {
+        "sett": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Ends per unit. Threads in the color order can have their own."
+        },
+        "reeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "description": "A reed that gives the sett.",
+            "required": [
+              "dents",
+              "sley"
+            ],
+            "properties": {
+              "dents": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Dents per unit."
+              },
+              "sley": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "description": "Ends in each dent, repeated across; [1, 2] means 1-2 per dent."
+              }
+            }
+          },
+          "description": "The reeds that suit the draft, preferred one first."
+        },
+        "threading": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/threadingEntry"
+          },
+          "description": "The threading. The first entry is the end nearest the tie-up, at the right of the chart."
+        },
+        "colorOrder": {
+          "$ref": "#/$defs/colorOrder"
+        },
+        "takeUp": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How much extra warp to allow for take-up, in `units`."
+        },
+        "loomWaste": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How much extra warp to allow for loom waste and sampling, in `units`."
+        }
+      }
+    },
+    "tieup": {
+      "$ref": "#/$defs/tieup"
+    },
+    "blocks": {
+      "type": "object",
+      "description": "Parts that are used more than once, by name, such as the blocks of a profile draft.",
+      "properties": {
+        "threading": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/threadingEntry"
+            },
+            "description": "The ends of the block."
+          },
+          "description": "Threading blocks by name."
+        },
+        "weaving": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/pickEntry"
+            },
+            "description": "The picks of the block."
+          },
+          "description": "Weaving blocks by name."
+        }
+      }
+    },
+    "pickups": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/pickupEntry"
+        },
+        "description": "The slot ends in turn, from the first end of the threading. Starts over if it is shorter than the warp."
+      },
+      "description": "Pick-up sticks by name."
+    },
+    "weft": {
+      "type": "object",
+      "description": "The weft.",
+      "required": [
+        "pieces"
+      ],
+      "properties": {
+        "sett": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Picks per unit. A piece, a section, or threads in the color order can have their own."
+        },
+        "spaceBetween": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How much warp to leave between one piece and the next, in `units`, counting each piece that `make` repeats. It is not woven into any piece."
+        },
+        "pieces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/piece"
+          },
+          "description": "Everything woven on this warp, in order."
+        }
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "One program's own data, under that program's name. Other programs ignore it, and do not have to keep it when they save the file. Anything other programs could use belongs in the format instead."
+    }
+  },
+  "$defs": {
+    "yarn": {
+      "type": "object",
+      "description": "A yarn in one color, or two or more strands held together as one thread. It holds enough to buy or substitute the yarn without a link to anybody's catalog.",
+      "properties": {
+        "letter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2,
+          "description": "The letter that stands for this yarn in the charts."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "The color on screen, as #rrggbb."
+        },
+        "strands": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "description": "The id of a yarn in `yarns`."
+          },
+          "description": "Only for strands that are held together as one thread: the id of the yarn of each strand. List a yarn twice if it is used doubled. None of these yarns can have strands of its own; this schema does not check that."
+        },
+        "colorName": {
+          "type": "string",
+          "description": "The color's name, such as \"Royal\"."
+        },
+        "colorNumber": {
+          "type": "string",
+          "description": "The mill's number for the color."
+        },
+        "maker": {
+          "type": "string",
+          "description": "The mill or brand."
+        },
+        "line": {
+          "type": "string",
+          "description": "The mill's name for this yarn."
+        },
+        "size": {
+          "type": "string",
+          "description": "The size as a weaver writes it, such as \"8/2\"."
+        },
+        "fiber": {
+          "type": "string",
+          "description": "The fiber content, such as \"100% cotton\"."
+        },
+        "wrapsPerInch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wraps per inch, as measured."
+        },
+        "yardsPerPound": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Yards per pound."
+        },
+        "metersPerKilogram": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Meters per kilogram."
+        },
+        "collectionId": {
+          "type": "string",
+          "description": "An id that an app can use to find the yarn in its own database, its private extension, or a yarn collection. There is no rule for how it is made."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Anything else, such as a substitute."
+        }
+      }
+    },
+    "colorEntry": {
+      "type": "object",
+      "description": "One entry in a color order. `type` says which kind it is. A program must not skip a kind it does not know, because the cloth would come out wrong.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "threads",
+            "repeat"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "threads"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/threads"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/colorRepeat"
+          }
+        }
+      ]
+    },
+    "shaftLoom": {
+      "type": "object",
+      "description": "A loom with shafts.",
+      "required": [
+        "type",
+        "shafts"
+      ],
+      "properties": {
+        "type": {
+          "const": "shaft"
+        },
+        "shafts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many shafts."
+        },
+        "treadles": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many treadles."
+        },
+        "shed": {
+          "enum": [
+            "rising",
+            "sinking"
+          ],
+          "default": "rising",
+          "description": "Whether tied or lifted shafts rise or sink."
+        }
+      }
+    },
+    "rigidHeddleLoom": {
+      "type": "object",
+      "description": "A rigid-heddle loom.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "rigid-heddle"
+        },
+        "heddles": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many heddles. Defaults to 1."
+        }
+      }
+    },
+    "threads": {
+      "type": "object",
+      "description": "Threads in a row that are alike.",
+      "required": [
+        "type",
+        "yarn"
+      ],
+      "properties": {
+        "type": {
+          "const": "threads"
+        },
+        "yarn": {
+          "type": "string",
+          "description": "The id of a yarn in `yarns`."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "How many threads in a row. Defaults to 1."
+        },
+        "sett": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "How many of these threads there are per unit, if they are closer together or farther apart than the rest. Left out, they follow the sett of the warp or weft."
+        }
+      }
+    },
+    "colorRepeat": {
+      "type": "object",
+      "description": "A bracket: the entries in `of`, repeated. A repeat can have another repeat inside it, but no deeper; this schema does not check that.",
+      "required": [
+        "type",
+        "times",
+        "of"
+      ],
+      "properties": {
+        "type": {
+          "const": "repeat"
+        },
+        "times": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "How many times."
+        },
+        "of": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/colorEntry"
+          },
+          "description": "What is repeated."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the chart calls this part, such as \"border\"."
+        }
+      }
+    },
+    "colorOrder": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/colorEntry"
+      },
+      "description": "The color order: which yarn each thread is, in order. If it is shorter than the threading or picks beside it, it starts over."
+    },
+    "threadingEntry": {
+      "type": "object",
+      "description": "One entry in a threading. `type` says which kind it is. A program must not skip a kind it does not know, because the cloth would come out wrong.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "ends",
+            "multi-shaft-end",
+            "heddle-ends",
+            "floating-selvedge",
+            "marker",
+            "block",
+            "repeat"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ends"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/ends"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "multi-shaft-end"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/multiShaftEnd"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "heddle-ends"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/heddleEnds"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "floating-selvedge"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/floatingSelvedge"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "marker"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/marker"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "block"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/threadingBlock"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/threadingRepeat"
+          }
+        }
+      ]
+    },
+    "ends": {
+      "type": "object",
+      "description": "Ends in a row on a shaft loom.",
+      "required": [
+        "type",
+        "shafts"
+      ],
+      "properties": {
+        "type": {
+          "const": "ends"
+        },
+        "shafts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "The shaft each end is on, end by end."
+        }
+      }
+    },
+    "multiShaftEnd": {
+      "type": "object",
+      "description": "One end that is on more than one shaft.",
+      "required": [
+        "type",
+        "shafts"
+      ],
+      "properties": {
+        "type": {
+          "const": "multi-shaft-end"
+        },
+        "shafts": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "The shafts this one end is on.",
+          "uniqueItems": true
+        }
+      }
+    },
+    "heddleEnds": {
+      "type": "object",
+      "description": "Ends in a row on a rigid-heddle loom.",
+      "required": [
+        "type",
+        "through"
+      ],
+      "properties": {
+        "type": {
+          "const": "heddle-ends"
+        },
+        "through": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "hole",
+                "slot"
+              ]
+            },
+            "description": "Where one end goes in each heddle, from the back heddle to the front. With one heddle, a list of one."
+          },
+          "description": "Where each end goes, end by end."
+        }
+      }
+    },
+    "floatingSelvedge": {
+      "type": "object",
+      "description": "A thread at the edge of the warp that goes through the reed but not through a heddle. It can only be the first or the last entry of the warp's threading; this schema does not check that. The color order skips it.",
+      "required": [
+        "type",
+        "yarn"
+      ],
+      "properties": {
+        "type": {
+          "const": "floating-selvedge"
+        },
+        "yarn": {
+          "type": "string",
+          "description": "The id of a yarn in `yarns`."
+        }
+      }
+    },
+    "marker": {
+      "type": "object",
+      "description": "A mark that the weaver left, such as between two bouts. It is not a thread or a pick, and the color order skips it.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "marker"
+        },
+        "label": {
+          "type": "string",
+          "description": "What the mark is for, such as \"center\"."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "The color to show the mark in, as #rrggbb."
+        }
+      }
+    },
+    "threadingBlock": {
+      "type": "object",
+      "description": "A block, spelled out in `blocks.threading`. A block cannot have another block in it; this schema does not check that.",
+      "required": [
+        "type",
+        "name"
+      ],
+      "properties": {
+        "type": {
+          "const": "block"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the block, such as \"A\"."
+        }
+      }
+    },
+    "threadingRepeat": {
+      "type": "object",
+      "description": "A bracket: the entries in `of`, repeated. A repeat can have another repeat inside it, but no deeper; this schema does not check that.",
+      "required": [
+        "type",
+        "times",
+        "of"
+      ],
+      "properties": {
+        "type": {
+          "const": "repeat"
+        },
+        "times": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "How many times."
+        },
+        "of": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/threadingEntry"
+          },
+          "description": "What is repeated."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the chart calls this part, such as \"border\"."
+        }
+      }
+    },
+    "pickEntry": {
+      "type": "object",
+      "description": "One entry in a list of picks. `type` says which kind it is. A program must not skip a kind it does not know, because the cloth would come out wrong.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "treadles",
+            "lift",
+            "heddles",
+            "marker",
+            "block",
+            "repeat"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "treadles"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/treadles"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "lift"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/lift"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "heddles"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/heddles"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "marker"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/marker"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "block"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/weavingBlock"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/pickRepeat"
+          }
+        }
+      ]
+    },
+    "treadles": {
+      "type": "object",
+      "description": "Picks in a row, woven with treadles and a tie-up.",
+      "required": [
+        "type",
+        "picks"
+      ],
+      "properties": {
+        "type": {
+          "const": "treadles"
+        },
+        "picks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "description": "The treadles to press for each pick. Usually a list of one; an empty list for none."
+        }
+      }
+    },
+    "lift": {
+      "type": "object",
+      "description": "Picks in a row, woven from a lift plan.",
+      "required": [
+        "type",
+        "picks"
+      ],
+      "properties": {
+        "type": {
+          "const": "lift"
+        },
+        "picks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "description": "The shafts to lift for each pick; an empty list for none."
+        }
+      }
+    },
+    "heddles": {
+      "type": "object",
+      "description": "Picks in a row on a rigid-heddle loom.",
+      "required": [
+        "type",
+        "picks"
+      ],
+      "properties": {
+        "type": {
+          "const": "heddles"
+        },
+        "picks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "up",
+                "down",
+                "neutral"
+              ]
+            },
+            "description": "The position of each heddle, from the back heddle to the front. With one heddle, a list of one."
+          },
+          "description": "The heddle positions for each pick."
+        },
+        "pickup": {
+          "type": "string",
+          "description": "The name of the pick-up stick in `pickups` that is used for all of these picks."
+        }
+      }
+    },
+    "weavingBlock": {
+      "type": "object",
+      "description": "A block, spelled out in `blocks.weaving`. A block cannot have another block in it; this schema does not check that.",
+      "required": [
+        "type",
+        "name"
+      ],
+      "properties": {
+        "type": {
+          "const": "block"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the block, such as \"A\"."
+        }
+      }
+    },
+    "pickRepeat": {
+      "type": "object",
+      "description": "A bracket: the entries in `of`, repeated. A repeat can have another repeat inside it, but no deeper; this schema does not check that.",
+      "required": [
+        "type",
+        "times",
+        "of"
+      ],
+      "properties": {
+        "type": {
+          "const": "repeat"
+        },
+        "times": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "How many times."
+        },
+        "of": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pickEntry"
+          },
+          "description": "What is repeated."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the chart calls this part, such as \"border\"."
+        }
+      }
+    },
+    "pickupEntry": {
+      "type": "object",
+      "description": "One entry in a pick-up pattern. `type` says which kind it is. A program must not skip a kind it does not know, because the cloth would come out wrong.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "slots",
+            "repeat"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "slots"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/slots"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repeat"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/pickupRepeat"
+          }
+        }
+      ]
+    },
+    "slots": {
+      "type": "object",
+      "description": "Slot ends in a row.",
+      "required": [
+        "type",
+        "stick"
+      ],
+      "properties": {
+        "type": {
+          "const": "slots"
+        },
+        "stick": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "over",
+              "under"
+            ]
+          },
+          "description": "For each slot end: \"over\" if the end rides over the stick, \"under\" if it goes under."
+        }
+      }
+    },
+    "pickupRepeat": {
+      "type": "object",
+      "description": "A bracket: the entries in `of`, repeated. A repeat can have another repeat inside it, but no deeper; this schema does not check that.",
+      "required": [
+        "type",
+        "times",
+        "of"
+      ],
+      "properties": {
+        "type": {
+          "const": "repeat"
+        },
+        "times": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "How many times."
+        },
+        "of": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pickupEntry"
+          },
+          "description": "What is repeated."
+        },
+        "label": {
+          "type": "string",
+          "description": "What the chart calls this part, such as \"border\"."
+        }
+      }
+    },
+    "tieup": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "uniqueItems": true
+      },
+      "description": "One entry for each treadle, starting with treadle 1: the shafts tied to it."
+    },
+    "tabby": {
+      "type": "object",
+      "description": "\"Use tabby\": a tabby pick follows every pick of the section. The tabby picks take turns.",
+      "required": [
+        "picks",
+        "colorOrder"
+      ],
+      "properties": {
+        "picks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pickEntry"
+          },
+          "description": "The two tabby picks, first one first."
+        },
+        "colorOrder": {
+          "$ref": "#/$defs/colorOrder"
+        },
+        "first": {
+          "type": "boolean",
+          "default": false,
+          "description": "True if the tabby pick comes before the pattern pick."
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "description": "A part of a piece, such as a hem, a border, or the body. The picks and the color order both begin at the start of the section. The shorter one starts over until the longer one ends.",
+      "required": [
+        "picks",
+        "colorOrder"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "What a weaver calls this part, such as \"hem\"."
+        },
+        "picks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pickEntry"
+          },
+          "description": "The picks, in the order they are woven."
+        },
+        "colorOrder": {
+          "$ref": "#/$defs/colorOrder"
+        },
+        "tabby": {
+          "$ref": "#/$defs/tabby"
+        },
+        "sett": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Picks per unit for this section, if it differs from the piece's."
+        },
+        "length": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Weave the section over and over until it measures about this much on the loom, in `units`, and finish the repeat."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Anything the weaver should know while weaving this part."
+        }
+      }
+    },
+    "piece": {
+      "type": "object",
+      "description": "One thing cut from the warp, such as a towel.",
+      "required": [
+        "sections"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Such as \"Towel 1\"."
+        },
+        "make": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many to weave just like this. Defaults to 1."
+        },
+        "tieup": {
+          "$ref": "#/$defs/tieup",
+          "description": "The tie-up for this piece, if it differs from the draft's."
+        },
+        "sett": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Picks per unit for this piece, if it differs from the weft's."
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/section"
+          },
+          "description": "The parts of the piece, in the order they are woven."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Anything about this piece."
+        }
+      }
+    }
+  }
+}
