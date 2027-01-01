@@ -1,0 +1,69 @@
+{%- comment -%}
+  Lists the sections of the current page in the left menu, under the page's name, because the guides are
+  long. The theme (Just the Docs) only lists pages. This file is the theme's place for additions to <head>.
+  Without JavaScript, the menu is as the theme makes it. The styles are in _sass/custom/custom.scss.
+{%- endcomment -%}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // A page with fewer sections than this is short enough without them.
+  var FEWEST_SECTIONS = 4;
+
+  var headings = Array.from(document.querySelectorAll("#main-content h2[id]"));
+  // The WIF 1.1 specification uses smaller headings for its sections.
+  if (headings.length === 0) headings = Array.from(document.querySelectorAll("#main-content h3[id]"));
+  if (headings.length < FEWEST_SECTIONS) return;
+
+  // The theme's own script, which runs first, marks the menu's link to the current page as active.
+  var menu = document.getElementById("site-nav");
+  var pageLink = menu && menu.querySelector("a.nav-list-link.active");
+  if (!pageLink) return;
+
+  var list = document.createElement("ul");
+  list.className = "page-sections";
+  list.setAttribute("aria-label", "Sections of this page");
+  var links = headings.map(function (heading) {
+    var link = document.createElement("a");
+    link.href = "#" + heading.id;
+    link.textContent = heading.textContent.trim();
+    link.addEventListener("click", function () {
+      // On a phone the menu covers the page, so close it.
+      if (menu.classList.contains("nav-open")) document.getElementById("menu-button").click();
+    });
+    var item = document.createElement("li");
+    item.appendChild(link);
+    list.appendChild(item);
+    return link;
+  });
+  pageLink.insertAdjacentElement("afterend", list);
+
+  // The menu has its own scroll bar when it is longer than the window.
+  function keepInView(link) {
+    var menuBox = menu.getBoundingClientRect();
+    var linkBox = link.getBoundingClientRect();
+    if (linkBox.bottom > menuBox.bottom) menu.scrollTop += linkBox.bottom - menuBox.bottom + 40;
+    if (linkBox.top < menuBox.top) menu.scrollTop -= menuBox.top - linkBox.top + 40;
+  }
+
+  // Mark the section being read: the last one whose heading has reached the top part of the window.
+  var marked = -1;
+  function markCurrentSection() {
+    var current = -1;
+    headings.forEach(function (heading, i) {
+      if (heading.getBoundingClientRect().top < 120) current = i;
+    });
+    // The last sections can be too short to reach the top.
+    var page = document.documentElement;
+    if (window.scrollY > 0 && window.scrollY + window.innerHeight >= page.scrollHeight - 2) current = links.length - 1;
+
+    if (current === marked) return;
+    if (marked >= 0) links[marked].removeAttribute("aria-current");
+    if (current >= 0) {
+      links[current].setAttribute("aria-current", "true");
+      keepInView(links[current]);
+    }
+    marked = current;
+  }
+  window.addEventListener("scroll", markCurrentSection, { passive: true });
+  markCurrentSection();
+});
+</script>
