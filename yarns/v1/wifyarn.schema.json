@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://developer.wif-format.org/yarns/v1/wifyarn.schema.json",
+  "title": "WIF yarn collection",
+  "type": "object",
+  "description": "DRAFT proposal. A yarn collection is one JSON object, in strict JSON, with the extension .wifyarn. A mill or shop can use it to share the yarns it makes or sells; there is no weaving draft in it. Unknown properties are allowed; a reader ignores the ones it does not know.",
+  "required": [
+    "wifYarns",
+    "mills",
+    "colorLists"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "The address of this schema. Every program should write it, but a file is valid without it."
+    },
+    "wifYarns": {
+      "type": "string",
+      "pattern": "^1\\.[0-9]+$",
+      "description": "Marks the file as a yarn collection, and gives the version of the format, such as 1.0. The number after the dot goes up when something is added that older programs can safely ignore."
+    },
+    "title": {
+      "type": "string",
+      "description": "The name of the collection."
+    },
+    "publisher": {
+      "type": "object",
+      "description": "The mill, shop or person sharing it.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Its name."
+        },
+        "website": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "The address of its website, starting with https://."
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "The date of this edition, as YYYY-MM-DD."
+    },
+    "rights": {
+      "type": "string",
+      "description": "Who holds the rights to the color names, numbers and screen colors, and what others may do with them."
+    },
+    "source": {
+      "type": "object",
+      "description": "The program that wrote the file.",
+      "properties": {
+        "program": {
+          "type": "string",
+          "description": "Its name."
+        },
+        "version": {
+          "type": "string",
+          "description": "Its version."
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Anything else about the collection."
+    },
+    "mills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/mill"
+      },
+      "description": "The mills whose yarns are in the collection."
+    },
+    "colorLists": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/colorList"
+      },
+      "description": "The color lists, each with its yarns."
+    },
+    "extensions": {
+      "type": "object",
+      "description": "One program's own data, under that program's name. Other programs ignore it, and do not have to keep it when they save the file. Anything other programs could use belongs in the format instead."
+    }
+  },
+  "$defs": {
+    "mill": {
+      "type": "object",
+      "description": "A mill or brand.",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^/\\s]+$",
+          "description": "A short id that never changes and has no spaces or slashes, so that a draft or a weaver's records can point to it. For a color, use the mill's color number if it has one."
+        },
+        "name": {
+          "type": "string",
+          "description": "Its name."
+        },
+        "country": {
+          "type": "string",
+          "description": "Its country."
+        },
+        "website": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "The address of its website, starting with https://."
+        }
+      }
+    },
+    "color": {
+      "type": "object",
+      "description": "One color, as the mill numbers and names it.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^/\\s]+$",
+          "description": "A short id that never changes and has no spaces or slashes, so that a draft or a weaver's records can point to it. For a color, use the mill's color number if it has one."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name weavers order by."
+        },
+        "number": {
+          "type": "string",
+          "description": "The mill's number for the color, if it is not the id."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "The color on screen, as #rrggbb. It is only ever close to the real yarn."
+        },
+        "basis": {
+          "enum": [
+            "measured",
+            "from-mill",
+            "matched-to-card",
+            "from-photo",
+            "unknown"
+          ],
+          "description": "How the screen color was found."
+        },
+        "dye": {
+          "type": "string",
+          "description": "The same for every color, in any of the mill's lists, that the mill sells as the same color. Leave it out if not sure."
+        },
+        "discontinued": {
+          "type": "boolean",
+          "default": false,
+          "description": "True if no yarn is dyed in this color any more."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Anything else about the color."
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "description": "What the size means, for programs that work with yarn counts.",
+      "required": [
+        "system",
+        "size"
+      ],
+      "properties": {
+        "system": {
+          "enum": [
+            "cotton",
+            "linen",
+            "worsted",
+            "woolen-run",
+            "metric"
+          ],
+          "description": "The count system."
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The count of one ply: the 8 in 8/2."
+        },
+        "plies": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The number of plies: the 2 in 8/2. Defaults to 1."
+        }
+      }
+    },
+    "sett": {
+      "type": "object",
+      "description": "A suggested sett.",
+      "properties": {
+        "structure": {
+          "type": "string",
+          "description": "The weave it is for, such as \"plain weave\"."
+        },
+        "endsPerInch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Ends per inch."
+        },
+        "endsPerInchUpTo": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The top of the range, if it is a range."
+        },
+        "endsPerCentimeter": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Ends per centimeter."
+        },
+        "endsPerCentimeterUpTo": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "The top of the range, if it is a range."
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "endsPerInch"
+          ]
+        },
+        {
+          "required": [
+            "endsPerCentimeter"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "endsPerInchUpTo": [
+          "endsPerInch"
+        ],
+        "endsPerCentimeterUpTo": [
+          "endsPerCentimeter"
+        ]
+      }
+    },
+    "putUp": {
+      "type": "object",
+      "description": "How the yarn is sold.",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "description": "Such as \"cone\", \"tube\" or \"skein\"."
+        },
+        "grams": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Weight in grams."
+        },
+        "yards": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Length in yards."
+        },
+        "meters": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Length in meters."
+        }
+      }
+    },
+    "yarn": {
+      "type": "object",
+      "description": "One yarn, in some or all of the colors in its color list.",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^/\\s]+$",
+          "description": "A short id that never changes and has no spaces or slashes, so that a draft or a weaver's records can point to it. For a color, use the mill's color number if it has one."
+        },
+        "name": {
+          "type": "string",
+          "description": "The mill's name for the yarn."
+        },
+        "size": {
+          "type": "string",
+          "description": "The size as the label writes it, such as \"8/2\"."
+        },
+        "count": {
+          "$ref": "#/$defs/count"
+        },
+        "fiber": {
+          "type": "string",
+          "description": "The fiber content, such as \"100% cotton\"."
+        },
+        "finish": {
+          "type": "string",
+          "description": "Such as \"mercerized\"."
+        },
+        "knittingWeight": {
+          "type": "string",
+          "description": "Such as \"lace\" or \"worsted\"."
+        },
+        "wrapsPerInch": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Wraps per inch, as measured."
+        },
+        "yardsPerPound": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Yards per pound."
+        },
+        "metersPerKilogram": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Meters per kilogram."
+        },
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the colors it comes in. Leave it out if it comes in every color in the list."
+        },
+        "discontinued": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of colors it no longer comes in."
+        },
+        "screenColors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "description": "A screen color.",
+            "required": [
+              "color"
+            ],
+            "properties": {
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "The color on screen, as #rrggbb. It is only ever close to the real yarn."
+              },
+              "basis": {
+                "enum": [
+                  "measured",
+                  "from-mill",
+                  "matched-to-card",
+                  "from-photo",
+                  "unknown"
+                ],
+                "description": "How the screen color was found."
+              }
+            }
+          },
+          "description": "By color id: a screen color for this yarn only, where the same dye looks different on it."
+        },
+        "orderCodes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "By color id: what to order by, where that is not the color number."
+        },
+        "crafts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "weaving",
+                  "knitting",
+                  "crochet",
+                  "embroidery",
+                  "spinning"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-z]+(-[a-z]+)*$"
+              }
+            ]
+          },
+          "description": "What the yarn is sold for. Use one of the listed words if it fits. Any other word is allowed too, in lowercase, with hyphens for spaces. A program ignores a word it does not know. If this is left out, the crafts are not stated."
+        },
+        "setts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sett"
+          },
+          "description": "Suggested setts."
+        },
+        "putUps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/putUp"
+          },
+          "description": "How it is sold."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Anything else about the yarn."
+        }
+      }
+    },
+    "colorList": {
+      "type": "object",
+      "description": "One list of colors from a mill, and the yarns that come in them. A mill often dyes several yarns in the same colors, so each color is written once.",
+      "required": [
+        "id",
+        "mill",
+        "colors",
+        "yarns"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[^/\\s]+$",
+          "description": "A short id that never changes and has no spaces or slashes, so that a draft or a weaver's records can point to it. For a color, use the mill's color number if it has one."
+        },
+        "mill": {
+          "type": "string",
+          "description": "The id of the mill in `mills`."
+        },
+        "name": {
+          "type": "string",
+          "description": "Such as the name on the mill's color card."
+        },
+        "colors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/color"
+          },
+          "description": "The colors, in the order to show them."
+        },
+        "yarns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/yarn"
+          },
+          "description": "The yarns that come in these colors."
+        },
+        "source": {
+          "type": "string",
+          "description": "Where these facts came from."
+        }
+      }
+    }
+  }
+}
