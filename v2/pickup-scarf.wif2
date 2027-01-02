@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.wif-format.org/v2/wif2.schema.json",
+  "wif": "2.0",
+  "title": "Pick-up Scarf",
+  "author": "Sample",
+  "structure": "Plain weave with warp floats",
+  "units": "cm",
+  "loom": { "type": "rigid-heddle", "heddles": 1 },
+  "yarns": {
+    "gray": {
+      "letter": "g",
+      "color": "#8D9399",
+      "colorName": "Gray",
+      "size": "DK",
+      "fiber": "100% wool"
+    },
+    "rose": {
+      "letter": "r",
+      "color": "#B5476B",
+      "colorName": "Rose",
+      "size": "DK",
+      "fiber": "100% wool"
+    }
+  },
+  "warp": {
+    "sett": 4,
+    "threading": [
+      {
+        "type": "repeat",
+        "times": 50,
+        "of": [{ "type": "heddle-ends", "through": [["slot"], ["hole"]] }]
+      },
+      { "type": "heddle-ends", "through": [["slot"]] }
+    ],
+    "colorOrder": [
+      { "type": "threads", "yarn": "gray", "count": 30 },
+      { "type": "threads", "yarn": "rose", "count": 41 },
+      { "type": "threads", "yarn": "gray", "count": 30 }
+    ]
+  },
+  "pickups": { "A": [{ "type": "slots", "stick": ["over", "under"] }] },
+  "weft": {
+    "sett": 4,
+    "pieces": [
+      {
+        "name": "Scarf",
+        "sections": [
+          {
+            "name": "plain end",
+            "picks": [{ "type": "heddles", "picks": [["up"], ["down"]] }],
+            "colorOrder": [{ "type": "threads", "yarn": "gray" }],
+            "length": 5
+          },
+          {
+            "name": "pattern",
+            "picks": [
+              { "type": "heddles", "picks": [["down"]] },
+              { "type": "heddles", "pickup": "A", "picks": [["up"]] },
+              { "type": "heddles", "picks": [["down"], ["up"]] }
+            ],
+            "colorOrder": [{ "type": "threads", "yarn": "gray" }],
+            "length": 160
+          },
+          {
+            "name": "plain end",
+            "picks": [{ "type": "heddles", "picks": [["down"], ["up"]] }],
+            "colorOrder": [{ "type": "threads", "yarn": "gray" }],
+            "length": 5
+          }
+        ]
+      }
+    ]
+  }
+}
